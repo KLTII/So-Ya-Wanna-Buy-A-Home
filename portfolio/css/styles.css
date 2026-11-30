@@ -92,3 +92,92 @@ footer {
         gap: 12px;
     }
 }
+
+/* Interior portfolio pages */
+html {
+    scroll-behavior: smooth;
+}
+.page-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 30px;
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 25px;
+}
+/* Table of contents */
+.sidebar h3 {
+    color: var(--purple);
+    margin-top: 0;
+}
+.sidebar a {
+    display: block;
+    color: var(--purple);
+    text-decoration: none;
+    padding: 8px 0;
+}
+.sidebar a:hover {
+    text-decoration: underline;
+}
+/* Main content */
+.page_content {
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+.content_section {
+    background-color: white;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    border-left: 5px solid var(--purple);
+    box-shadow: 0 3px 10px #00000010;
+}
+.content_section h2 {
+    margin-top: 0;
+    color: var(--purple);
+}
+.content_section h3 {
+    color: var(--purple);
+}
+/* Screenshots */
+figure {
+    margin: 25px 0;
+}
+figure img {
+    width: 100%;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+}
+figcaption {
+    text-align: center;
+    color: #666666;
+    font-size: 0.9rem;
+    margin-top: 8px;
+}
+/* Bibliography entries */
+.reference {
+    padding: 20px 0;
+    border-bottom: 1px solid #dddddd;
+}
+.reference a {
+    color: var(--purple);
+    overflow-wrap: anywhere;
+}
+/* Active navigation link */
+nav a.active {
+    color: #e8d6a5;
+    border-bottom: 2px solid var(--gold);
+}
+/* Mobile layout */
+@media (max-width: 800px) {
+    .page-layout {
+        grid-template-columns: 1fr;
+    }
+    .sidebar {
+        position: static;
+    }
+    .content_section {
+        padding: 20px;
+    }
+}
