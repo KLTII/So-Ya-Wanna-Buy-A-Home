@@ -23,6 +23,7 @@ from core.scoring import (
     weighted_score
 )
 from core.sensitivity import calculate_sensitivity
+from projections import project_property_costs
 
 st.set_page_config(page_title="So Ya Wanna Buy A Home", page_icon="", layout="wide", initial_sidebar_state="expanded")
 st.title("So Ya Wanna Buy A Home")
@@ -674,6 +675,294 @@ if st.session_state.properties is not None:
             fig_affordability,
             width="stretch"
         )
+
+
+
+#####################################################################
+#                                                                   #
+#                        Time Projections                           #
+#                                                                   #
+#####################################################################
+    st.divider()
+    st.header("Long-Term Financial Projections")
+    st.markdown(
+        """
+        Explore how the estimated costs of homeownership
+        may change over time based on your financial
+        assumptions.
+        """
+    )
+    projection_years = st.select_slider(
+        "Projection horizon (years)",
+        options=[5, 10, 15, 20, 25, 30],
+        value=10,
+        key="projection_horizon"
+    )
+    with st.expander(
+        "Future expense growth assumptions",
+        expanded=True
+    ):
+        col1, col2 = st.columns(2)
+        with col1:
+            tax_growth = st.number_input(
+                "Annual property tax growth (%)",
+                min_value=0.0,
+                max_value=20.0,
+                value=3.0,
+                step=0.5
+            )
+            hoa_growth = st.number_input(
+                "Annual HOA fee growth (%)",
+                min_value=0.0,
+                max_value=20.0,
+                value=4.0,
+                step=0.5
+            )
+        with col2:
+            insurance_growth = st.number_input(
+                "Annual insurance cost growth (%)",
+                min_value=0.0,
+                max_value=20.0,
+                value=5.0,
+                step=0.5
+            )
+            maintenance_growth = st.number_input(
+                "Annual maintenance cost growth (%)",
+                min_value=0.0,
+                max_value=20.0, 
+                value=3.0,
+                step=0.5
+            )
+        st.caption(
+            "Growth rates are adjustable assumptions, "
+            "not predictions of actual future expenses."
+        )
+        projection_frames = []
+        for _, property_data in costs_df.iterrows():
+            property_projection = project_property_costs(
+                property_name=property_data["Property"],
+                mortgage=property_data["Mortgage"],
+                property_tax=property_data["Property tax"],
+                hoa=property_data["HOA"],
+                insurance=property_data["Insurance"],
+                maintenance=property_data["Maintenance"],
+                loan_term=loan_years,
+                projection_years=projection_years,
+                tax_growth=tax_growth,
+                hoa_growth=hoa_growth,
+                insurance_growth=insurance_growth,
+                maintenance_growth=maintenance_growth
+            )
+            projection_frames.append(property_projection)
+        projection_df = pd.concat(
+            projection_frames,
+            ignore_index=True
+        )
+    st.header("Projected Monthly Cost Breakdown")
+    selected_property = st.selectbox(
+        "Select a property to examine",
+        options=projection_df["Property"].unique(),
+        key="projection_property"
+    )
+    selected_projection = projection_df[
+        projection_df["Property"] == selected_property
+    ]
+    expense_columns = [
+        "Mortgage",
+        "Property tax",
+        "HOA",
+        "Insurance",
+        "Maintenance"
+    ]
+    fig = px.bar(
+        selected_projection,
+        x="Year",
+        y=expense_columns,
+        barmode="stack",
+        title=f"Projected Monthly Costs: {selected_property}",
+        labels={
+            "value": "Monthly cost ($)",
+            "variable": "Expense category",
+            "Year": "Years into the future"
+        }
+    )
+    fig.update_layout(
+        yaxis_tickprefix="$",
+        legend_title_text="Expense category"
+    )
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+    st.subheader("Long-Term Property Cost Comparison")
+    fig = px.line(
+        projection_df,
+        x="Year",
+        y="Monthly total",
+        color="Property",
+        markers=True,
+        labels={
+            "Year": "Years into the future",
+            "Monthly total": "Monthly housing cost ($)"
+        }
+    )
+    fig.update_layout(yaxis_tickprefix="$")
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.subheader("Future Monthly Cost Summary")
+    summary_df = projection_df[
+        projection_df["Year"].isin([5, 10, 15, 20, 25, 30])
+    ]
+    summary_table = summary_df.pivot(
+        index="Property",
+        columns="Year",
+        values="Monthly total"
+    )
+    summary_table.columns = [
+        "Today" if year == 0 else f"Year {year}"
+        for year in summary_table.columns
+    ]
+    st.dataframe(
+        summary_table.style.format("${:,.2f}"),
+        use_container_width=True
+    )
+    st.subheader("Cumulative Housing Costs")
+    fig = px.line(
+        projection_df,
+        x="Year",
+        y="Cumulative cost",
+        color="Property",
+        markers=True,
+        labels={
+            "Year": "Years of ownership",
+            "Cumulative cost": "Cumulative housing outflow ($)"
+        }
+    )
+    fig.update_layout(yaxis_tickprefix="$")
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.subheader("Future Affordability Analysis")
+    budget_growth = st.number_input(
+        "Expected annual housing budget growth (%)",
+        min_value=0.0,
+        max_value=15.0,
+        value=2.0,
+        step=0.5
+    )
+    projection_df["Projected budget"] = (
+        monthly_budget * (1 + budget_growth / 100)
+        ** projection_df["Year"]
+    )
+    projection_df["Budget surplus"] = (
+        projection_df["Projected budget"]
+        - projection_df["Monthly total"]
+    )
+    affordability_property = st.selectbox(
+        "Select a property for affordability analysis",
+        options=projection_df["Property"].unique(),
+        key="affordability_property"
+    )
+    affordability_df = projection_df[
+        projection_df["Property"] == affordability_property
+    ]
+    fig = px.line(
+        affordability_df,
+        x="Year",
+        y=["Monthly total", "Projected budget"],
+        markers=True,
+        labels={
+            "value": "Monthly amount ($)",
+            "variable": "Financial measure",
+            "Year": "Years into the future"
+        }
+    )
+    fig.update_layout(yaxis_tickprefix="$")
+    st.plotly_chart(fig, use_container_width=True)
+    over_budget = affordability_df[
+        affordability_df["Budget surplus"] < 0
+    ]
+    if not over_budget.empty:
+        first_year = int(over_budget["Year"].min())
+        if first_year == 0:
+            st.warning(
+                "This property currently exceeds your "
+                "monthly housing budget."
+            )
+        else:
+            st.warning(
+                f"This property is projected to exceed "
+                f"you monthly housing budget in year "
+                f"{first_year}."
+            )
+    else:
+        st.success(
+            f"This property remains within the projected "
+            f"housing budget over the selected "
+            f"{projection_years}-year horizon."
+        )
+
+    st.subheader("Future Financial Sensitivity Analysis")
+    sensitivity_property = st.selectbox(
+        "Select a property for sensitivity analysis",
+        options=costs_df["Property"].unique(),
+        key="future_sensitivity_property"
+    )
+    growth_adjustment = st.slider(
+        "Expense growth sensitivity (percentage points)",
+        min_value=0.0,
+        max_value=5.0,
+        value=2.0,
+        step=0.5
+    )
+    property_data = costs_df[
+        costs_df["Property"] == sensitivity_property
+    ].iloc[0]
+    scenarios = {
+        "Low growth": -growth_adjustment,
+        "Base case": 0.0,
+        "High growth": growth_adjustment
+    }
+    sensitivity_frames = []
+    for scenario_name, adjustment in scenarios.items():
+        scenario_projection = project_property_costs(
+            property_name=sensitivity_property,
+            mortgage=property_data["Mortgage"],
+            property_tax=property_data["Property tax"],
+            hoa=property_data["HOA"],
+            insurance=property_data["Insurance"],
+            maintenance=property_data["Maintenance"],
+            loan_term=loan_years,
+            projection_years=projection_years,
+            tax_growth=max(0, tax_growth + adjustment),
+            hoa_growth=max(0, hoa_growth + adjustment),
+            insurance_growth=max(0, insurance_growth + adjustment),
+            maintenance_growth=max(0, maintenance_growth + adjustment)
+        )
+        scenario_projection["Scenario"] = scenario_name
+        sensitivity_frames.append(scenario_projection)
+    sensitivity_df = pd.concat(
+        sensitivity_frames,
+        ignore_index=True
+    )
+    fig = px.line(
+        sensitivity_df,
+        x="Year",
+        y="Monthly total",
+        color="Scenario",
+        markers=True,
+        title=f"Future Financial Sensitivity: {sensitivity_property}",
+        labels={
+            "Year": "Years into the future",
+            "Monthly total": "Projected monthly cost ($)"
+        },
+        color_discrete_map={
+            "Low growth": "green",
+            "Base case": "blue",
+            "High growth": "red"
+        }
+    )
+    fig.update_layout(yaxis_tickprefix="$")
+    st.plotly_chart(fig, use_container_width=True)
 
 
 #####################################################################
