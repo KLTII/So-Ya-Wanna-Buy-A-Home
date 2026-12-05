@@ -1,4 +1,5 @@
 import pytest
+import pandas as pd
 from core.scoring import(
     affordability_score,
     space_score,
@@ -38,3 +39,16 @@ def test_zero_weights():
     weights = {"Affordability": 0}
     with pytest.raises(ValueError):
         weighted_score(scores, weights)
+
+def test_highest_scoring_property():
+    scoring_df = pd.DataFrame({
+        "Property": [
+            "Property 1",
+            "Property 2",
+            "Property 3"
+        ],
+        "Overall Score": [78.5, 92.0, 85.5]
+    })
+    best_property = scoring_df.loc[scoring_df["Overall Score"].idxmax()]
+    assert best_property["Property"] == "Property 2"
+    assert best_property["Overall Score"] == 92.0

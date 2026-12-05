@@ -535,10 +535,10 @@ if st.session_state.properties is not None:
     scoring_df = pd.DataFrame(scoring_results)
     if not scoring_df.empty:
     # Sort properties by overall score
-        scoring_df = scoring_df.sort_values(
-            by="Overall Score",
-            ascending=False
-        )
+        # scoring_df = scoring_df.sort_values(
+        #     by="Overall Score",
+        #     ascending=False
+        # )
         st.dataframe(
             scoring_df,
             hide_index=True,
@@ -680,7 +680,7 @@ if st.session_state.properties is not None:
 
 #####################################################################
 #                                                                   #
-#                        Time Projections                           #
+#                  Future Financial Projections                     #
 #                                                                   #
 #####################################################################
     st.divider()
@@ -758,6 +758,11 @@ if st.session_state.properties is not None:
             projection_frames,
             ignore_index=True
         )
+#####################################################################
+#                                                                   #
+#                    Monthly Cost Projections                       #
+#                                                                   #
+#####################################################################
     st.header("Projected Monthly Cost Breakdown")
     selected_property = st.selectbox(
         "Select a property to examine",
@@ -767,6 +772,13 @@ if st.session_state.properties is not None:
     selected_projection = projection_df[
         projection_df["Property"] == selected_property
     ]
+
+    # Choose specific years for graph
+    display_years = [0, 5, 10, 20, 30]
+    selected_projection = selected_projection[
+        selected_projection["Year"].isin(display_years)
+    ]
+
     expense_columns = [
         "Mortgage",
         "Property tax",
@@ -774,26 +786,59 @@ if st.session_state.properties is not None:
         "Insurance",
         "Maintenance"
     ]
+
+    # Choose specific years for graph
+    monthly_cost_long = selected_projection.melt(
+        id_vars=["Year"],
+        value_vars=expense_columns,
+        var_name="Expense category",
+        value_name="Monthly cost"
+    )
     fig = px.bar(
-        selected_projection,
+        monthly_cost_long,
         x="Year",
-        y=expense_columns,
+        y="Monthly cost",
+        color="Expense category",
         barmode="stack",
         title=f"Projected Monthly Costs: {selected_property}",
         labels={
-            "value": "Monthly cost ($)",
-            "variable": "Expense category",
-            "Year": "Years into the future"
+            "Year": "Years into the future",
+            "Monthly cost": "Monthly cost ($)"
         }
     )
+    fig.update_xaxes(type="category")
+
+    # fig = px.bar(
+    #     selected_projection,
+    #     x="Year",
+    #     y=expense_columns,
+    #     barmode="stack",
+    #     title=f"Projected Monthly Costs: {selected_property}",
+    #     labels={
+    #         "value": "Monthly cost ($)",
+    #         "variable": "Expense category",
+    #         "Year": "Years into the future"
+    #     }
+    # )
+    # # Choose specific years for graph
+    # selected_years = [0, 5, 10, 20, 30]
+    # filtered_df = costs_df[costs_df["Year"].isin(selected_years)]
+    # fig = px.bar(filtered_df, x="Year", y=expense_columns)
+    # fig.update_xaxes(type="category")
+    # st.plotly_chart(fig)
+
+
+    
     fig.update_layout(
         yaxis_tickprefix="$",
         legend_title_text="Expense category"
     )
-    st.plotly_chart(
-        fig,
-        use_container_width=True
-    )
+    st.plotly_chart(fig, use_container_width=True)
+#####################################################################
+#                                                                   #
+#                   Cost Comparison Projections                     #
+#                                                                   #
+#####################################################################
     st.subheader("Long-Term Property Cost Comparison")
     fig = px.line(
         projection_df,
@@ -841,6 +886,11 @@ if st.session_state.properties is not None:
     fig.update_layout(yaxis_tickprefix="$")
     st.plotly_chart(fig, use_container_width=True)
 
+#####################################################################
+#                                                                   #
+#                    Affordability Projections                      #
+#                                                                   #
+#####################################################################
     st.subheader("Future Affordability Analysis")
     budget_growth = st.number_input(
         "Expected annual housing budget growth (%)",
@@ -901,6 +951,11 @@ if st.session_state.properties is not None:
             f"{projection_years}-year horizon."
         )
 
+#####################################################################
+#                                                                   #
+#                     Sensitivity Projections                       #
+#                                                                   #
+#####################################################################
     st.subheader("Future Financial Sensitivity Analysis")
     sensitivity_property = st.selectbox(
         "Select a property for sensitivity analysis",
@@ -1004,7 +1059,7 @@ if st.session_state.properties is not None:
                 "Review your options before making a decision."
             )
         else:
-            best_property = affordability_properties.iloc[0]
+            best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
             st.success(
                 f"Based on your preferences, "
                 f"{best_property['Property']} "
