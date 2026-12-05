@@ -49,7 +49,7 @@ down_payment = st.sidebar.slider(
     step=5
 )
 interest_rate = st.sidebar.number_input(
-    "Annual interest rate (%)",
+    "Mortgage interest rate (%)",
     min_value=0.0,
     max_value=25.0,
     value=6.5,
@@ -185,19 +185,19 @@ with st.form("property_form"):
                 step=100.0,
                 key=f"insurance_{i}"
             )
-            hoa = st.number_input(
-                "Monthly HOA fees ($)",
-                min_value=0.0,
-                value=300.0 if i == 0 else 0.0,
-                step=25.0,
-                key=f"hoa_{i}"
-            )
             maintenance = st.number_input(
                 "Monthly maintenance ($)",
                 min_value=0.0,
                 value=150.0,
                 step=25.0,
                 key=f"maintenance_{i}"
+            )
+            hoa = st.number_input(
+                "Monthly HOA fees ($)",
+                min_value=0.0,
+                value=300.0 if i == 0 else 0.0,
+                step=25.0,
+                key=f"hoa_{i}"
             )
 #     downPayment1 = st.text_input("Enter the down payment amount")
 #     closingCosts1 = st.text_input("Enter the closing costs")
@@ -206,34 +206,34 @@ with st.form("property_form"):
                 "Electricity ($)",
                 min_value=0.0,
                 value=100.0,
-                step=10.0,
+                step=5.0,
                 key=f"electricity_{i}"
             )
             water = st.number_input(
                 "Water ($)",
                 min_value=0.0,
                 value=50.0,
-                step=10.0,
+                step=5.0,
                 key=f"water_{i}"
             )
             sewage = st.number_input(
                 "Sewage ($)",
                 min_value=0.0,
-                value=50.0,
-                step=10.0,
+                value=75.0,
+                step=5.0,
                 key=f"sewage_{i}"
             )
             garbage = st.number_input(
                 "Garbage ($)",
                 min_value=0.0,
-                value=25.0,
+                value=35.0,
                 step=5.0,
                 key=f"garbage_{i}"
             )
             gas = st.number_input(
                 "Gas ($)",
                 min_value=0.0,
-                value=20.0,
+                value=60.0,
                 step=5.0,
                 key=f"gas_{i}"
             )
@@ -268,12 +268,12 @@ with st.form("property_form"):
                 "Price": price,
                 "Tax": tax,
                 "Insurance": insurance,
-                "HOA": hoa,
                 "Maintenance": maintenance,
+                "HOA": hoa,
                 "Square Feet": square_feet,
                 "Privacy": privacy,
                 "Maintenance Ease": maintenance_ease,
-                "Included": include_property,
+                "Included": include_property
             })
     # One button submits all columns
     submitted = st.form_submit_button("Compare Properties")
@@ -401,7 +401,8 @@ if sum(weights.values()) == 0:
 #                                                                   #
 #####################################################################
 if st.session_state.properties is not None:
-    st.header("Financial Comparison")
+    # st.header("Financial Comparison")
+    st.header("Conclusion")
     # if st.session_state.properties is not None:
     results = []
     cost_breakdowns = []
@@ -414,8 +415,8 @@ if st.session_state.properties is not None:
             years=loan_years,
             annual_property_tax=property_data["Tax"],
             annual_insurance=property_data["Insurance"],
-            monthly_hoa=property_data["HOA"],
-            monthly_maintenance=property_data["Maintenance"]
+            monthly_maintenance=property_data["Maintenance"],
+            monthly_hoa=property_data["HOA"]
         )
         results.append({
             "Property": property_data["Property"],
@@ -432,7 +433,89 @@ if st.session_state.properties is not None:
         
 
     results_df = pd.DataFrame(results)
+    # st.header("Decision Guidance")
 
+    affordable = results_df[
+        results_df["Within Budget"]
+    ]
+
+    if affordable.empty:
+        st.warning("None of the properties meet your monthly housing budget.")
+    else:
+        cheapest = affordable.loc[
+            affordable["Total Monthly Cost"].idxmin()
+        ]
+        st.success(
+            f"The lowest cost property within your budget is "
+            f"the {cheapest['Property']}, with an estimated "
+            f"monthly cost of "
+            f"${cheapest['Total Monthly Cost']:,.2f}."
+        )
+
+    # st.header("Buyer Preference Scoring")
+    scoring_results = []
+    for property_data in active_properties:
+        # Calculate monthly ownership cost
+        costs = monthly_ownership_cost(
+            price=property_data["Price"],
+            down_payment_percent=down_payment,
+            annual_rate=interest_rate / 100,
+            years=loan_years,
+            annual_property_tax=property_data["Tax"],
+            annual_insurance=property_data["Insurance"],
+            monthly_maintenance=property_data["Maintenance"],
+            monthly_hoa=property_data["HOA"]
+        )
+        # Calculate criterion scores
+        scores = {
+            "Affordability": affordability_score(
+                costs["Total"],
+                monthly_budget
+            ),
+            "Living Space": space_score(
+                property_data["Square Feet"],
+                desired_square_feet
+            ),
+            "Privacy": property_data["Privacy"] * 10,
+            "Maintenance Ease": (property_data["Maintenance Ease"] * 10)
+        }
+        # Calculate weighted total
+        total_score = weighted_score(scores, weights)
+        scoring_results.append({
+            "Property": property_data["Property"],
+            "Housing Type": property_data["Housing Type"],
+            "Monthly Cost": costs["Total"],
+            "Within Budget": costs["Total"] <= monthly_budget,
+            ** scores,
+            "Overall Score": total_score
+        })
+
+    scoring_df = pd.DataFrame(scoring_results)
+    # st.subheader("Property Recommendation")
+    if sum(weights.values()) == 0:
+        st.warning(
+            "Select at least one importance weight above zero."
+        )
+    else:
+        affordability_properties = scoring_df[scoring_df["Within Budget"]]
+        if affordability_properties.empty:
+            st.warning(
+                "None of the properties meet your monthly budget. "
+                "Review your options before making a decision."
+            )
+        else:
+            best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
+            st.success(
+                f"Based on your preferences, "
+                f"{best_property['Property']} "
+                f"({best_property['Housing Type']}) "
+                f"is your highest scoring property within budget, "
+                f"with a score of "
+                f"{best_property['Overall Score']:.1f}/100"
+            )
+
+
+    st.header("Financial Comparison")
     summary_columns = st.columns(3)
     for i, result in enumerate(results):
         with summary_columns[i]:
@@ -453,6 +536,86 @@ if st.session_state.properties is not None:
 
 #####################################################################
 #                                                                   #
+#                  Buyer Preference Scoring                         #
+#                                                                   #
+#####################################################################
+    st.header("Buyer Preference Scoring")
+    # scoring_results = []
+    # for property_data in active_properties:
+    #     # Calculate monthly ownership cost
+    #     costs = monthly_ownership_cost(
+    #         price=property_data["Price"],
+    #         down_payment_percent=down_payment,
+    #         annual_rate=interest_rate / 100,
+    #         years=loan_years,
+    #         annual_property_tax=property_data["Tax"],
+    #         annual_insurance=property_data["Insurance"],
+    #         monthly_maintenance=property_data["Maintenance"],
+    #         monthly_hoa=property_data["HOA"]
+    #     )
+    #     # Calculate criterion scores
+    #     scores = {
+    #         "Affordability": affordability_score(
+    #             costs["Total"],
+    #             monthly_budget
+    #         ),
+    #         "Living Space": space_score(
+    #             property_data["Square Feet"],
+    #             desired_square_feet
+    #         ),
+    #         "Privacy": property_data["Privacy"] * 10,
+    #         "Maintenance Ease": (property_data["Maintenance Ease"] * 10)
+    #     }
+    #     # Calculate weighted total
+    #     total_score = weighted_score(scores, weights)
+    #     scoring_results.append({
+    #         "Property": property_data["Property"],
+    #         "Housing Type": property_data["Housing Type"],
+    #         "Monthly Cost": costs["Total"],
+    #         "Within Budget": costs["Total"] <= monthly_budget,
+    #         ** scores,
+    #         "Overall Score": total_score
+    #     })
+
+    # scoring_df = pd.DataFrame(scoring_results)
+    # # st.subheader("Property Recommendation")
+    # if sum(weights.values()) == 0:
+    #     st.warning(
+    #         "Select at least one importance weight above zero."
+    #     )
+    # else:
+    #     affordability_properties = scoring_df[scoring_df["Within Budget"]]
+    #     if affordability_properties.empty:
+    #         st.warning(
+    #             "None of the properties meet your monthly budget. "
+    #             "Review your options before making a decision."
+    #         )
+    #     else:
+    #         best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
+    #         st.success(
+    #             f"Based on your preferences, "
+    #             f"{best_property['Property']} "
+    #             f"({best_property['Housing Type']}) "
+    #             f"is your highest scoring property within budget, "
+    #             f"with a score of "
+    #             f"{best_property['Overall Score']:.1f}/100"
+    #         )
+
+    if not scoring_df.empty:
+    # Sort properties by overall score
+        # scoring_df = scoring_df.sort_values(
+        #     by="Overall Score",
+        #     ascending=False
+        # )
+        st.dataframe(
+            scoring_df,
+            hide_index=True,
+            width="stretch"
+        )
+    # Temporary measure, may not need it    
+    # st.write("Scoring columns:", scoring_df.columns.tolist())
+#####################################################################
+#                                                                   #
 #                     Monthly Cost Breakdown                        #
 #                                                                   #
 #####################################################################
@@ -465,8 +628,8 @@ if st.session_state.properties is not None:
                 "Mortgage",
                 "Property tax",
                 "Insurance",
-                "HOA",
-                "Maintenance"
+                "Maintenance",
+                "HOA"
             ],
             var_name="Expense",
             value_name="Monthly Cost"
@@ -505,8 +668,8 @@ if st.session_state.properties is not None:
             years=loan_years,
             annual_property_tax=property_data["Tax"],
             annual_insurance=property_data["Insurance"],
-            monthly_hoa=property_data["HOA"],
-            monthly_maintenance=property_data["Maintenance"]
+            monthly_maintenance=property_data["Maintenance"],
+            monthly_hoa=property_data["HOA"]
         )
         # Calculate criterion scores
         scores = {
@@ -533,6 +696,29 @@ if st.session_state.properties is not None:
         })
 
     scoring_df = pd.DataFrame(scoring_results)
+    # st.subheader("Property Recommendation")
+    if sum(weights.values()) == 0:
+        st.warning(
+            "Select at least one importance weight above zero."
+        )
+    else:
+        affordability_properties = scoring_df[scoring_df["Within Budget"]]
+        if affordability_properties.empty:
+            st.warning(
+                "None of the properties meet your monthly budget. "
+                "Review your options before making a decision."
+            )
+        else:
+            best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
+            st.success(
+                f"Based on your preferences, "
+                f"{best_property['Property']} "
+                f"({best_property['Housing Type']}) "
+                f"is your highest scoring property within budget, "
+                f"with a score of "
+                f"{best_property['Overall Score']:.1f}/100"
+            )
+
     if not scoring_df.empty:
     # Sort properties by overall score
         # scoring_df = scoring_df.sort_values(
@@ -562,10 +748,21 @@ if st.session_state.properties is not None:
     # for property_data in properties:
         sensitivity_variable = st.selectbox(
             "Choose a financial variable to analyze",
-            options=["Interest Rate", "Down Payment"],
+            options=["Down Payment", "Interest Rate"],
             # key="sensitivity_variable_selector"
         )
-        if sensitivity_variable == "Interest Rate":
+        if sensitivity_variable == "Down Payment":
+            min_value, max_value = st.slider(
+                "Down payment range (%)",
+                min_value=0,
+                max_value=100,
+                value=(5, 40),
+                step=5
+            )
+            sensitivity_values = list(
+                range(min_value, max_value + 1, 5)
+            )
+        else:
             min_value, max_value = st.slider(
                 "Interest rate change (%)",
                 min_value=0.0,
@@ -579,17 +776,6 @@ if st.session_state.properties is not None:
                     int(round((max_value - min_value) / 0.5)) + 1
                 )
             ]
-        else:
-            min_value, max_value = st.slider(
-                "Down payment range (%)",
-                min_value=0,
-                max_value=100,
-                value=(5, 40),
-                step=5
-            )
-            sensitivity_values = list(
-                range(min_value, max_value + 1, 5)
-            )
         sensitivity_df = calculate_sensitivity(
             properties=active_properties,
             down_payment=down_payment,
@@ -743,15 +929,15 @@ if st.session_state.properties is not None:
                 property_name=property_data["Property"],
                 mortgage=property_data["Mortgage"],
                 property_tax=property_data["Property tax"],
-                hoa=property_data["HOA"],
                 insurance=property_data["Insurance"],
                 maintenance=property_data["Maintenance"],
+                hoa=property_data["HOA"],
                 loan_term=loan_years,
                 projection_years=projection_years,
                 tax_growth=tax_growth,
-                hoa_growth=hoa_growth,
                 insurance_growth=insurance_growth,
-                maintenance_growth=maintenance_growth
+                maintenance_growth=maintenance_growth,
+                hoa_growth=hoa_growth
             )
             projection_frames.append(property_projection)
         projection_df = pd.concat(
@@ -782,9 +968,9 @@ if st.session_state.properties is not None:
     expense_columns = [
         "Mortgage",
         "Property tax",
-        "HOA",
         "Insurance",
-        "Maintenance"
+        "Maintenance",
+        "HOA"
     ]
 
     # Choose specific years for graph
@@ -983,9 +1169,9 @@ if st.session_state.properties is not None:
             property_name=sensitivity_property,
             mortgage=property_data["Mortgage"],
             property_tax=property_data["Property tax"],
-            hoa=property_data["HOA"],
             insurance=property_data["Insurance"],
             maintenance=property_data["Maintenance"],
+            hoa=property_data["HOA"],
             loan_term=loan_years,
             projection_years=projection_years,
             tax_growth=max(0, tax_growth + adjustment),
@@ -1046,28 +1232,28 @@ if st.session_state.properties is not None:
 #                     Property Recommendation                       #
 #                                                                   #
 #####################################################################
-    st.subheader("Property Recommendation")
-    if sum(weights.values()) == 0:
-        st.warning(
-            "Select at least one importance weight above zero."
-        )
-    else:
-        affordability_properties = scoring_df[scoring_df["Within Budget"]]
-        if affordability_properties.empty:
-            st.warning(
-                "None of the properties meet your monthly budget. "
-                "Review your options before making a decision."
-            )
-        else:
-            best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
-            st.success(
-                f"Based on your preferences, "
-                f"{best_property['Property']} "
-                f"({best_property['Housing Type']}) "
-                f"is your highest scoring property within budget, "
-                f"with a score of "
-                f"{best_property['Overall Score']:.1f}/100"
-            )
+    # st.subheader("Property Recommendation")
+    # if sum(weights.values()) == 0:
+    #     st.warning(
+    #         "Select at least one importance weight above zero."
+    #     )
+    # else:
+    #     affordability_properties = scoring_df[scoring_df["Within Budget"]]
+    #     if affordability_properties.empty:
+    #         st.warning(
+    #             "None of the properties meet your monthly budget. "
+    #             "Review your options before making a decision."
+    #         )
+    #     else:
+    #         best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
+    #         st.success(
+    #             f"Based on your preferences, "
+    #             f"{best_property['Property']} "
+    #             f"({best_property['Housing Type']}) "
+    #             f"is your highest scoring property within budget, "
+    #             f"with a score of "
+    #             f"{best_property['Overall Score']:.1f}/100"
+    #         )
 
 
 #####################################################################
@@ -1088,24 +1274,24 @@ if st.session_state.properties is not None:
 #                       Decision Guidance                           #
 #                                                                   #
 #####################################################################
-    st.header("Decision Guidance")
+    # st.header("Decision Guidance")
 
-    affordable = results_df[
-        results_df["Within Budget"]
-    ]
+    # affordable = results_df[
+    #     results_df["Within Budget"]
+    # ]
 
-    if affordable.empty:
-        st.warning("None of the properties meet your monthly housing budget.")
-    else:
-        cheapest = affordable.loc[
-            affordable["Total Monthly Cost"].idxmin()
-        ]
-        st.success(
-            f"The lowest cost property within your budget is "
-            f"the {cheapest['Property']}, with an estimated "
-            f"monthly cost of "
-            f"${cheapest['Total Monthly Cost']:,.2f}."
-        )
+    # if affordable.empty:
+    #     st.warning("None of the properties meet your monthly housing budget.")
+    # else:
+    #     cheapest = affordable.loc[
+    #         affordable["Total Monthly Cost"].idxmin()
+    #     ]
+    #     st.success(
+    #         f"The lowest cost property within your budget is "
+    #         f"the {cheapest['Property']}, with an estimated "
+    #         f"monthly cost of "
+    #         f"${cheapest['Total Monthly Cost']:,.2f}."
+    #     )
 
     st.info(
         "These estimates exclude PMI (private mortgage insurance), "
