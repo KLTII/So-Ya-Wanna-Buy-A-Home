@@ -657,79 +657,79 @@ if st.session_state.properties is not None:
 #                  Buyer Preference Scoring                         #
 #                                                                   #
 #####################################################################
-    st.header("Buyer Preference Scoring")
-    scoring_results = []
-    for property_data in active_properties:
-        # Calculate monthly ownership cost
-        costs = monthly_ownership_cost(
-            price=property_data["Price"],
-            down_payment_percent=down_payment,
-            annual_rate=interest_rate / 100,
-            years=loan_years,
-            annual_property_tax=property_data["Tax"],
-            annual_insurance=property_data["Insurance"],
-            monthly_maintenance=property_data["Maintenance"],
-            monthly_hoa=property_data["HOA"]
-        )
-        # Calculate criterion scores
-        scores = {
-            "Affordability": affordability_score(
-                costs["Total"],
-                monthly_budget
-            ),
-            "Living Space": space_score(
-                property_data["Square Feet"],
-                desired_square_feet
-            ),
-            "Privacy": property_data["Privacy"] * 10,
-            "Maintenance Ease": (property_data["Maintenance Ease"] * 10)
-        }
-        # Calculate weighted total
-        total_score = weighted_score(scores, weights)
-        scoring_results.append({
-            "Property": property_data["Property"],
-            "Housing Type": property_data["Housing Type"],
-            "Monthly Cost": costs["Total"],
-            "Within Budget": costs["Total"] <= monthly_budget,
-            ** scores,
-            "Overall Score": total_score
-        })
+    # st.header("Buyer Preference Scoring")
+    # scoring_results = []
+    # for property_data in active_properties:
+    #     # Calculate monthly ownership cost
+    #     costs = monthly_ownership_cost(
+    #         price=property_data["Price"],
+    #         down_payment_percent=down_payment,
+    #         annual_rate=interest_rate / 100,
+    #         years=loan_years,
+    #         annual_property_tax=property_data["Tax"],
+    #         annual_insurance=property_data["Insurance"],
+    #         monthly_maintenance=property_data["Maintenance"],
+    #         monthly_hoa=property_data["HOA"]
+    #     )
+    #     # Calculate criterion scores
+    #     scores = {
+    #         "Affordability": affordability_score(
+    #             costs["Total"],
+    #             monthly_budget
+    #         ),
+    #         "Living Space": space_score(
+    #             property_data["Square Feet"],
+    #             desired_square_feet
+    #         ),
+    #         "Privacy": property_data["Privacy"] * 10,
+    #         "Maintenance Ease": (property_data["Maintenance Ease"] * 10)
+    #     }
+    #     # Calculate weighted total
+    #     total_score = weighted_score(scores, weights)
+    #     scoring_results.append({
+    #         "Property": property_data["Property"],
+    #         "Housing Type": property_data["Housing Type"],
+    #         "Monthly Cost": costs["Total"],
+    #         "Within Budget": costs["Total"] <= monthly_budget,
+    #         ** scores,
+    #         "Overall Score": total_score
+    #     })
 
-    scoring_df = pd.DataFrame(scoring_results)
-    # st.subheader("Property Recommendation")
-    if sum(weights.values()) == 0:
-        st.warning(
-            "Select at least one importance weight above zero."
-        )
-    else:
-        affordability_properties = scoring_df[scoring_df["Within Budget"]]
-        if affordability_properties.empty:
-            st.warning(
-                "None of the properties meet your monthly budget. "
-                "Review your options before making a decision."
-            )
-        else:
-            best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
-            st.success(
-                f"Based on your preferences, "
-                f"{best_property['Property']} "
-                f"({best_property['Housing Type']}) "
-                f"is your highest scoring property within budget, "
-                f"with a score of "
-                f"{best_property['Overall Score']:.1f}/100"
-            )
+    # scoring_df = pd.DataFrame(scoring_results)
+    # # st.subheader("Property Recommendation")
+    # if sum(weights.values()) == 0:
+    #     st.warning(
+    #         "Select at least one importance weight above zero."
+    #     )
+    # else:
+    #     affordability_properties = scoring_df[scoring_df["Within Budget"]]
+    #     if affordability_properties.empty:
+    #         st.warning(
+    #             "None of the properties meet your monthly budget. "
+    #             "Review your options before making a decision."
+    #         )
+    #     else:
+    #         best_property = affordability_properties.loc[scoring_df["Overall Score"].idxmax()]
+    #         st.success(
+    #             f"Based on your preferences, "
+    #             f"{best_property['Property']} "
+    #             f"({best_property['Housing Type']}) "
+    #             f"is your highest scoring property within budget, "
+    #             f"with a score of "
+    #             f"{best_property['Overall Score']:.1f}/100"
+    #         )
 
-    if not scoring_df.empty:
-    # Sort properties by overall score
-        # scoring_df = scoring_df.sort_values(
-        #     by="Overall Score",
-        #     ascending=False
-        # )
-        st.dataframe(
-            scoring_df,
-            hide_index=True,
-            width="stretch"
-        )
+    # if not scoring_df.empty:
+    # # Sort properties by overall score
+    #     # scoring_df = scoring_df.sort_values(
+    #     #     by="Overall Score",
+    #     #     ascending=False
+    #     # )
+    #     st.dataframe(
+    #         scoring_df,
+    #         hide_index=True,
+    #         width="stretch"
+    #     )
     # Temporary measure, may not need it    
     # st.write("Scoring columns:", scoring_df.columns.tolist())
 
