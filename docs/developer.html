@@ -19,8 +19,7 @@
         <p>So Ya Wanna Buy A Home</p>
         <h1>Developer's Perspective</h1>
         <p>
-            Understanding the application from
-            the software developer's point of view.
+            Understanding the application from the software developer's point of view.
         </p>
     </header>
     <div class="page-layout">
@@ -39,16 +38,22 @@
             <section id="requirements" class="content-section">
                 <h2>Project Objectives</h2>
                 <p>
-                    The primary objective of this capstone project has been to develop an interactive decision-support application that assists prospective homebuyers in evaluating residential properties according to their financial circumstances, personal preferences, and long-term homeownership goals.  From a software development perspective, the objective was to consolidate several different forms of financial and preference-based analysis into a single application that is accessible, flexible, and computational reliable.  The project provided an opportunity to integrate concepts from Applied Computing and Actuarial Science by applying software engineering principles to a practical financial decision-making problem.
+                    The primary objective of this capstone project has been to develop an interactive decision-support application that assists prospective homebuyers in evaluating residential properties according to their financial circumstances, personal preferences, and long-term homeownership goals.  
+                    From a software development perspective, the objective was to consolidate several different forms of financial and preference-based analysis into a single application that is accessible, flexible, and computational reliable.  
+                    The project provided an opportunity to integrate concepts from Applied Computing and Actuarial Science by applying software engineering principles to a practical financial decision-making problem.
                 </p>
                 <p>
-                    The application was developed as an individual Applied Computing capstone project at the Bothell campus of the University of Washington, with an allocated development timeframe of approximately 150 hours over ten weeks.  The project initially explored a broader real estate decision-support concept before transitioning toward a more focused residential homebuying application.  This adjustment in scope allowed development efforts to concentrate on implementing meaningful financial calculations, interactive visualizations, personalized decision scoring, and long-term financial projections within the available timeframe.  The resulting application supports the comparison of up to three residential properties, which may include condominiums, townhomes, or detached houses.
+                    The application was developed as an individual Applied Computing capstone project at the Bothell campus of the University of Washington, with an allocated development timeframe of approximately 150 hours over ten weeks.  
+                    The project initially explored a broader real estate decision-support concept before transitioning toward a more focused residential homebuying application.  
+                    This adjustment in scope allowed development efforts to concentrate on implementing meaningful financial calculations, interactive visualizations, personalized decision scoring, and long-term financial projections within the available timeframe.  
+                    The resulting application supports the comparison of up to three residential properties, which may include condominiums, townhomes, or detached houses.
                 </p>
             </section>
             <section id="stack" class="content-section">
                 <h2>Technology Stack | Development Environment</h2>
                 <p>
-                    The application was developed primarily using Python within Visual Studio Code.  Python was selected because of its versatility, readability, and extensive ecosystem of libraries supporting mathematical calculations, data analysis, interactive visualizations, and application development.
+                    The application was developed primarily using Python within Visual Studio Code.  
+                    Python was selected because of its versatility, readability, and extensive ecosystem of libraries supporting mathematical calculations, data analysis, interactive visualizations, and application development.
                 </p>
                 <p>
                     The primary technologies used throughout the development process include:
@@ -67,13 +72,18 @@
             <section id="architecture" class="content-section">
                 <h2>System Architecture</h2>
                 <p>
-                    The application follows a logical architecture that separates user interaction, financial computation, data processing, and presentation of results.  The user interface collects information concerning the prospective homebuyer's financial circumstances, property characteristics, and personal preferences.  This information is subsequently processed through financial calculation functions and decision-support algorithms.  The resulting data is organized using Pandas DataFrames and presented through interactive tables, charts, and recommendation messages.  Separating computational logic from visualization allows individual calculations to be tested independently and facilitates future modifications to the application.  
+                    The application follows a logical architecture that separates user interaction, financial computation, data processing, and presentation of results.  
+                    The user interface collects information concerning the prospective homebuyer's financial circumstances, property characteristics, and personal preferences.  
+                    This information is subsequently processed through financial calculation functions and decision-support algorithms.  
+                    The resulting data is organized using Pandas DataFrames and presented through interactive tables, charts, and recommendation messages.  
+                    Separating computational logic from visualization allows individual calculations to be tested independently and facilitates future modifications to the application.  
                 </p>
             </section>
             <section id="mathmethod" class="content-section">
                 <h2>Mathematical Methodology</h2>
                 <p>
-                    The application incorporates several mathematical and analytical concepts associated with financial mathematics and decision science.  These include:
+                    The application incorporates several mathematical and analytical concepts associated with financial mathematics and decision science.  
+                    These include:
                     <li>Mortgage amortization</li>
                     <li>Monthly homeownership expense calculations</li>
                     <li>Financial sensitivity analysis</li>
@@ -88,51 +98,85 @@
                 <h2>Software Implementation</h2>
                 <h3>Monthly Cost Breakdown</h3>
                 <p>
-                    The monthly cost breakdown combines mortgage principal and interest payments with recurring homeownership expenses.  The mortgage payment calculation incorporates the property's purchase price, down payment, mortgage interest rate, and loan repayment period.  Additional expenses, including property taxes, insurance, homeownership association fees, maintenance, and utilities, are incorporated into the estimated total monthly ownership cost.  The calculated results are organized into structured datasets and presented using interactive visualizations.
+                    The monthly cost breakdown combines mortgage principal and interest payments with recurring homeownership expenses.  
+                    The mortgage payment calculation incorporates the property's purchase price, down payment, mortgage interest rate, and loan repayment period.  
+                    Additional expenses, including property taxes, insurance, homeownership association fees, maintenance, and utilities, are incorporated into the estimated total monthly ownership cost.  
+                    The calculated results are organized into structured datasets and presented using interactive visualizations.
                 </p>
                 <h3>Financial Sensitivity</h3>
                 <p>
-                    Financial sensitivity analysis evaluates how changes in financing assumptions affect monthly homeownership costs.  The application recalculates estimated expenses across a range of mortgage interest rates and down payment percentages while maintaining the other relevant assumptions.  The resulting datasets are presented through line charts, allowing users to observe the relationship between changing financial inputs and estimated ownership costs.  This functionality demonstrates the application of senstitivity analysis to residential financial decision-making.
+                    Financial sensitivity analysis evaluates how changes in financing assumptions affect monthly homeownership costs.  
+                    The application recalculates estimated expenses across a range of mortgage interest rates and down payment percentages while maintaining the other relevant assumptions.  
+                    The resulting datasets are presented through line charts, allowing users to observe the relationship between changing financial inputs and estimated ownership costs.  
+                    This functionality demonstrates the application of senstitivity analysis to residential financial decision-making.
                 </p>
                 <h3>Preference Scoring</h3>
                 <p>
-                    The preference-scoring component implements a weighted multi-criteria decision model.  Individual property characteristics are evaluated according to selected decision criteria, and the relative importance of each criterion is determined by the user's assigned preferences.  The individual criterion scores are combined to calculate an overall weighted score for each property.  The property recommendation is determined by identifying the highest overall score independently of the order in which the properties are displayed.  This separation between scoring, visualization, and recommendation logic ensures that changes to the presentation of results do not incorrectly influence the recommendation.
+                    The preference-scoring component implements a weighted multi-criteria decision model.  
+                    Individual property characteristics are evaluated according to selected decision criteria, and the relative importance of each criterion is determined by the user's assigned preferences.  
+                    The individual criterion scores are combined to calculate an overall weighted score for each property.  
+                    The property recommendation is determined by identifying the highest overall score independently of the order in which the properties are displayed.  
+                    This separation between scoring, visualization, and recommendation logic ensures that changes to the presentation of results do not incorrectly influence the recommendation.
                 </p>
                 <h3>Financial Forecast</h3>
                 <p>
-                    The financial forecasting component projects monthly homeownership expenses over multiple years.  Recurring expenses are projected using assumed annual growth rates.  Mortgage principal and interest payments remain constant during the repayment period under the fixed-rate mortgage assumption and are removed from projected expenses following the scheduled completion of the loan.  The resulting projections allow users to evaluate potential changes in monthly financial obligations over their selected time horizon.  This component integrates financial mathematics with iterative calculations and time-series visualization.
+                    The financial forecasting component projects monthly homeownership expenses over multiple years.  
+                    Recurring expenses are projected using assumed annual growth rates.  
+                    Mortgage principal and interest payments remain constant during the repayment period under the fixed-rate mortgage assumption and are removed from projected expenses following the scheduled completion of the loan.  
+                    The resulting projections allow users to evaluate potential changes in monthly financial obligations over their selected time horizon.  
+                    This component integrates financial mathematics with iterative calculations and time-series visualization.
                 </p>
                 <h3>Comfort Level</h3>
                 <p>
-                    The comfort level component evaluates affordability across multiple financial scenarios.  For each property, the application determines how many tested scenarios produce estimated monthly ownership costs that remain within the user's specified housing budget.  The proportion of affordable scenarios is expressed as a percentage and presented graphically.  This provides a comparative measure of affordability across the tested assumptions.  The resulting percentage represents the proportion of tested scenarios within budget rather than a statistical probability of future affordability.
+                    The comfort level component evaluates affordability across multiple financial scenarios.  
+                    For each property, the application determines how many tested scenarios produce estimated monthly ownership costs that remain within the user's specified housing budget.  
+                    The proportion of affordable scenarios is expressed as a percentage and presented graphically.  
+                    This provides a comparative measure of affordability across the tested assumptions.  
+                    The resulting percentage represents the proportion of tested scenarios within budget rather than a statistical probability of future affordability.
                 </p>
                 <h3>Big Picture</h3>
                 <p>
-                    The cumulative housing outflow component evaluates the total modeled financial obligations associated with homeownership over time.  Projected monthly expenses are accumulated across successive years to estimate the cumulative housing cash outflow for each property.  The resulting line charts allow users to compare the long-term financial commitments associated with different housing options.  Because mortgage principal payments contribute toward building home equity, cumulative housing outflow should not be interpreted as a measure of total economic loss.
+                    The cumulative housing outflow component evaluates the total modeled financial obligations associated with homeownership over time.  
+                    Projected monthly expenses are accumulated across successive years to estimate the cumulative housing cash outflow for each property.  
+                    The resulting line charts allow users to compare the long-term financial commitments associated with different housing options.  
+                    Because mortgage principal payments contribute toward building home equity, cumulative housing outflow should not be interpreted as a measure of total economic loss.
                 </p>
             </section>
             <section id="testvalid" class="content-section">
                 <h2>Testing and Validation</h2>
                 <p>
-                    Software testing is an important component of developing a financially oriented decision-support application.  Pytest was incorporated into the development process to evaluate individual computational functions and compare calculated results against expected outcomes.  Testing considerations included the accuracy of mortgage calculations, monthly ownership costs, financial sensitivity calculations, and the behaviour of financial models under changing assumptions.  Additional validation involved examining the consistency of graphical outputs, property comparisons, and recommendation messages.  Particular attention was given to ensuring that modifications to one component of the application did not unintentionally affect the behaviour of other components.
+                    Software testing is an important component of developing a financially oriented decision-support application.  
+                    Pytest was incorporated into the development process to evaluate individual computational functions and compare calculated results against expected outcomes.  
+                    Testing considerations included the accuracy of mortgage calculations, monthly ownership costs, financial sensitivity calculations, and the behaviour of financial models under changing assumptions.  
+                    Additional validation involved examining the consistency of graphical outputs, property comparisons, and recommendation messages.  
+                    Particular attention was given to ensuring that modifications to one component of the application did not unintentionally affect the behaviour of other components.
                 </p>
             </section>
             <section id="techchallenge" class="content-section">
                 <h2>Technical Challenges</h2>
                 <p>
-                    Several technical challenges emerged throughout the development process.  These include managing Python dependencies across multiple environments, organizing property information into consistent data structures, maintaining Streamlit application state, transforming financial datasets into suitable visualization formats, and ensuring consistency between property scores and recommendation messages.  The introduction of optional property comparisons also required modifications to the application's data-processing and visualization logic.  The development process involved iterative implementation, debugging, testing, and refinement to address these challenges.
+                    Several technical challenges emerged throughout the development process.  
+                    These include managing Python dependencies across multiple environments, organizing property information into consistent data structures, maintaining Streamlit application state, transforming financial datasets into suitable visualization formats, and ensuring consistency between property scores and recommendation messages.  
+                    The introduction of optional property comparisons also required modifications to the application's data-processing and visualization logic.  
+                    The development process involved iterative implementation, debugging, testing, and refinement to address these challenges.
                 </p>
                 <p>
-                    The application relies primarily on user-provided property information and financial assumptions.  Financial projections are deterministic and depend on assumed expense growth rates.  Consequently, they cannot account for every possible change in economic conidtions, property characteristics, or individual financial circumstances.  The application is intended to support decision-making rather than predict future outcomes with certainty.
+                    The application relies primarily on user-provided property information and financial assumptions.  
+                    Financial projections are deterministic and depend on assumed expense growth rates.  
+                    Consequently, they cannot account for every possible change in economic conidtions, property characteristics, or individual financial circumstances.  
+                    The application is intended to support decision-making rather than predict future outcomes with certainty.
                 </p>
             </section>
             <section id="future" class="content-section">
                 <h2>Future Developments</h2>
                 <p>
-                    Potential opportunities for further development include integrating external real estate data sources, automatically retrieving property information, incorporating additional financial and environmental considerations, expanding scenario analysis, and introducing probabilistic financial modeling.  Further development could also include additional software testing, improved data validation, and expanded deployment options.  These enhancements could increase the application's accessibility, analytical capabilities, and usefulness to prospective homebuyers.
+                    Potential opportunities for further development include integrating external real estate data sources, automatically retrieving property information, incorporating additional financial and environmental considerations, expanding scenario analysis, and introducing probabilistic financial modeling.  
+                    Further development could also include additional software testing, improved data validation, and expanded deployment options.  
+                    These enhancements could increase the application's accessibility, analytical capabilities, and usefulness to prospective homebuyers.
                 </p>
                 <p>
-                    The development of <em>So Ya Wanna Buy A Home</em> demonstrates how software engineering, financial mathematics, data analysis, and decision-support modeling can be integrated to address a practical real-world problem.  The project represents an interdisciplinary application of Applied Computing and Actuarial Science, transforming mathematical calculations and financial assumptions into accessible information that supports informed homebuying decisions.
+                    The development of <em>So Ya Wanna Buy A Home</em> demonstrates how software engineering, financial mathematics, data analysis, and decision-support modeling can be integrated to address a practical real-world problem.  
+                    The project represents an interdisciplinary application of Applied Computing and Actuarial Science, transforming mathematical calculations and financial assumptions into accessible information that supports informed homebuying decisions.
                 </p>
             </section>
         </main>

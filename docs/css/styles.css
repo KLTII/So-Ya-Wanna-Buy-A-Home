@@ -189,3 +189,24 @@ nav a.active {
     background-color: var(--purple);
     padding: 15px;
 }
+/* Annotated Bibliography */
+.annotated-bibliography {
+    max-width: 800px;
+    margin: 0 auto;
+    font-family: Georgia, serif;
+    line-height: 1.6;
+}
+.bib-entry {
+    margin-bottom: 1.5rem;
+}
+/* Hanging indent */
+.citation {
+    padding-left: 2rem;
+    text-indent: -2rem;
+    margin-bottom: 0.5rem;
+}
+/* Indents annotation block underneath citation */
+.annotation {
+    margin-left: 2rem;
+    color: #333;
+}
