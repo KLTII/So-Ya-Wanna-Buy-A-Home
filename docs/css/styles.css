@@ -210,3 +210,49 @@ nav a.active {
     margin-left: 2rem;
     color: #333;
 }
+/* Poster */
+.poster-section {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 25px;
+    text-align: center;
+}
+.poster-section h2 {
+    color: #441C75;
+    font-size: 2rem;
+}
+.poster-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 25px auto;
+    border: 2px solid #B7A57A;
+    border-radius: 5px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.poster-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+.poster-button {
+    display: inline-block;
+    background-color: #441C75;
+    color: white;
+    padding: 12px 24px;
+    border: 2px solid #B7A57A;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+.poster-button :hover {
+    background-color: #B7A57A;
+    color: #441C75;
+}
+.poster-button:focus-visible {
+    outline: 3px solid #441C75;
+    outline-offset: 4px;
+}
