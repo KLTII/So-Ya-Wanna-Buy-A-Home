@@ -106,6 +106,15 @@ html {
     padding: 40px 25px;
 }
 /* Table of contents */
+.sidebar {
+    position: sticky;
+    top: 70px;
+    align-self: flex-start;
+    width: 250px;
+    flex-shrink: 0;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+}
 .sidebar h3 {
     color: var(--purple);
     margin-top: 0;
