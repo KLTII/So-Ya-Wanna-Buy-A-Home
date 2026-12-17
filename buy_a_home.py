@@ -765,7 +765,7 @@ if st.session_state.properties is not None:
             )
         else:
             min_value, max_value = st.slider(
-                "Interest rate change (%)",
+                "Interest rate range (%)",
                 min_value=0.0,
                 max_value=15.0,
                 value=(4.0, 9.0),
@@ -1262,12 +1262,12 @@ if st.session_state.properties is not None:
 #                    Property Comparison Table                      #
 #                                                                   #
 #####################################################################
-    st.subheader("Property Comparison Table")
-    st.dataframe(
-        results_df,
-        hide_index=True,
-        width="stretch"
-    )
+    # st.subheader("Property Comparison Table")
+    # st.dataframe(
+    #     results_df,
+    #     hide_index=True,
+    #     width="stretch"
+    # )
 
 
 #####################################################################
