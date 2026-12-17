@@ -277,6 +277,7 @@ with st.form("property_form"):
             })
     # One button submits all columns
     submitted = st.form_submit_button("Compare Properties")
+    st.info("Click \"Compare Properties\" button after entering property details.")
     # Save the submitted dictionaries, only when submitted
 if submitted:
     st.session_state.properties = properties
@@ -299,7 +300,7 @@ if st.session_state.properties is not None:
     #         property_data["Property"],
     #         f"${property_data["Price"]:,.2f}"
     #   )
-    st.info("Click \"Compare Properties\" button after entering property details.")
+    # st.info("Click \"Compare Properties\" button after entering property details.")
 elif len(active_properties) == 2:
     st.info("Comparing Properties 1 and 2.  Property 3 is currently excluded.")
 elif len(active_properties) == 3:
@@ -402,7 +403,7 @@ if sum(weights.values()) == 0:
 #####################################################################
 if st.session_state.properties is not None:
     # st.header("Financial Comparison")
-    st.header("Conclusion")
+    st.header("Summary")
     # if st.session_state.properties is not None:
     results = []
     cost_breakdowns = []
