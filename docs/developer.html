@@ -26,12 +26,12 @@
         <aside class="sidebar">
             <h3>On This Page</h3>
             <a href="#requirements">Project Objectives</a>
-            <a href="#stack">Technology Stack</a>
+            <a href="#stack">Development Environment</a>
             <a href="#architecture">System Architecture</a>
-            <a href="#mathmethod">Mathematical Methodology</a>
+            <a href="#mathmethod">Mathematics</a>
             <a href="#implement">Software Implementation</a>
             <a href="#testvalid">Testing and Validation</a>
-            <a href="#techchallenge">Technical Challenges</a>
+            <a href="#techchallenge">Challenges</a>
             <a href="#future">Future Developments</a>
         </aside>
         <main class="page-content">
@@ -39,18 +39,18 @@
                 <h2>Project Objectives</h2>
                 <p>
                     The primary objective of this capstone project has been to develop an interactive decision-support application that assists prospective homebuyers in evaluating residential properties according to their financial circumstances, personal preferences, and long-term homeownership goals.  
-                    From a software development perspective, the objective was to consolidate several different forms of financial and preference-based analysis into a single application that is accessible, flexible, and computational reliable.  
+                    From a software development perspective, the objective was to consolidate several different forms of financial and preference-based analyses into a single application that is accessible, flexible, and computational reliable.  
                     The project provided an opportunity to integrate concepts from Applied Computing and Actuarial Science by applying software engineering principles to a practical financial decision-making problem.
                 </p>
                 <p>
-                    The application was developed as an individual Applied Computing capstone project at the Bothell campus of the University of Washington, with an allocated development timeframe of approximately 150 hours over ten weeks.  
+                    The application was developed as an individual Applied Computing capstone project at the Bothell campus of the University of Washington, with an allocated development timeframe of approximately 150 hours over 10 weeks.  
                     The project initially explored a broader real estate decision-support concept before transitioning toward a more focused residential homebuying application.  
                     This adjustment in scope allowed development efforts to concentrate on implementing meaningful financial calculations, interactive visualizations, personalized decision scoring, and long-term financial projections within the available timeframe.  
                     The resulting application supports the comparison of up to three residential properties, which may include condominiums, townhomes, or detached houses.
                 </p>
             </section>
             <section id="stack" class="content-section">
-                <h2>Technology Stack | Development Environment</h2>
+                <h2>Development Environment</h2>
                 <p>
                     The application was developed primarily using Python within Visual Studio Code.  
                     Python was selected because of its versatility, readability, and extensive ecosystem of libraries supporting mathematical calculations, data analysis, interactive visualizations, and application development.
@@ -84,7 +84,7 @@
                 </figure>
             </section>
             <section id="mathmethod" class="content-section">
-                <h2>Mathematical Methodology</h2>
+                <h2>Mathematics</h2>
                 <p>
                     The application incorporates several mathematical and analytical concepts associated with financial mathematics and decision science.  
                     These include:
@@ -112,13 +112,13 @@
                 <h3>Financial Sensitivity</h3>
                 <p>
                     Financial sensitivity analysis evaluates how changes in financing assumptions affect monthly homeownership costs.  
-                    The application recalculates estimated expenses across a range of mortgage interest rates and down payment percentages while maintaining the other relevant assumptions.  
+                    The application recalculates estimated expenses across a range of down payment percentages and mortgage interest rates while maintaining the other relevant assumptions.  
                     The resulting datasets are presented through line charts, allowing users to observe the relationship between changing financial inputs and estimated ownership costs.  
                     This functionality demonstrates the application of senstitivity analysis to residential financial decision-making.
                 </p>
                 <h3>Preference Scoring</h3>
                 <p>
-                    The preference-scoring component implements a weighted multi-criteria decision model.  
+                    The preference scoring component implements a weighted multi-criteria decision model.  
                     Individual property characteristics are evaluated according to selected decision criteria, and the relative importance of each criterion is determined by the user's assigned preferences.  
                     The individual criterion scores are combined to calculate an overall weighted score for each property.  
                     The property recommendation is determined by identifying the highest overall score independently of the order in which the properties are displayed.  
@@ -128,7 +128,7 @@
                 <p>
                     The financial forecasting component projects monthly homeownership expenses over multiple years.  
                     Recurring expenses are projected using assumed annual growth rates.  
-                    Mortgage principal and interest payments remain constant during the repayment period under the fixed-rate mortgage assumption and are removed from projected expenses following the scheduled completion of the loan.  
+                    Mortgage principal and interest payments remain constant during the repayment period under a fixed-rate mortgage assumption and are removed from projected expenses following the scheduled completion of the loan.  
                     The resulting projections allow users to evaluate potential changes in monthly financial obligations over their selected time horizon.  
                     This component integrates financial mathematics with iterative calculations and time-series visualization.
                 </p>
@@ -159,7 +159,7 @@
                 </p>
             </section>
             <section id="techchallenge" class="content-section">
-                <h2>Technical Challenges</h2>
+                <h2>Challenges</h2>
                 <p>
                     Several technical challenges emerged throughout the development process.  
                     These include managing Python dependencies across multiple environments, organizing property information into consistent data structures, maintaining Streamlit application state, transforming financial datasets into suitable visualization formats, and ensuring consistency between property scores and recommendation messages.  
@@ -169,7 +169,7 @@
                 <p>
                     The application relies primarily on user-provided property information and financial assumptions.  
                     Financial projections are deterministic and depend on assumed expense growth rates.  
-                    Consequently, they cannot account for every possible change in economic conidtions, property characteristics, or individual financial circumstances.  
+                    Consequently, they cannot account for every possible change in economic conditions, property characteristics, or individual financial circumstances.  
                     The application is intended to support decision-making rather than predict future outcomes with certainty.
                 </p>
             </section>
@@ -189,7 +189,7 @@
     </div>
     <footer>
         <p>University of Washington Bothell</p>
-        <p>CSS 496 | Applied Computing Capstone | Autumn 2026</p>
+        <p>CSS 496 | Applied Computing Capstone | Autumn 2026 | Kerry L. Thornock, II</p>
     </footer>
 </body>
 </html>
